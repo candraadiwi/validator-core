@@ -1,13 +1,14 @@
 {
   "name": "@candraadidev/validator-core",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "peerDependencies": {
-    "@angular/common": "^20.3.0",
-    "@angular/core": "^20.3.0"
+    "@angular/common": ">=16.0.0 <21.0.0",
+    "@angular/core": ">=16.0.0 <21.0.0"
   },
   "dependencies": {
     "tslib": "^2.3.0"
   },
+  "private": false,
   "sideEffects": false,
   "description": "Security-first validation library for Angular Reactive Forms",
   "keywords": [
