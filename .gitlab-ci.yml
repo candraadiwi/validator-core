@@ -19,6 +19,6 @@ publish_npm:
 
   script:
     - npm ci
-    - npm run build
+    - npm run build validator-core
     - cd dist/validator-core
     - npm publish --access public
