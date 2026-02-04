@@ -20,4 +20,5 @@ publish_npm:
     - npm ci
     - npm run build validator-core
     - cd dist/validator-core
+    - echo "OIDC TOKEN LENGTH=${#NPM_ID_TOKEN}"
     - npm publish --access public
