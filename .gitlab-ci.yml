@@ -12,6 +12,10 @@ publish_npm:
     NPM_ID_TOKEN:
       aud: npm
 
+  variables:
+    NODE_AUTH_TOKEN: $NPM_ID_TOKEN
+    NPM_CONFIG_REGISTRY: https://registry.npmjs.org/
+
   script:
     - npm ci
     - npm run build validator-core
