@@ -1,6 +1,6 @@
 {
   "name": "@candraadidev/validator-core",
-  "version": "0.1.2",
+  "version": "0.3.0",
   "peerDependencies": {
     "@angular/common": "^20.3.0",
     "@angular/core": "^20.3.0"
@@ -8,5 +8,16 @@
   "dependencies": {
     "tslib": "^2.3.0"
   },
-  "sideEffects": false
+  "sideEffects": false,
+  "description": "Security-first validation library for Angular Reactive Forms",
+  "keywords": [
+    "angular",
+    "validator",
+    "security",
+    "xss",
+    "sqli",
+    "form-validation",
+    "decorators"
+  ],
+  "license": "MIT"
 }

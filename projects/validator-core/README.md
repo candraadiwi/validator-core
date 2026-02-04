@@ -1,58 +1,77 @@
-@candraadidev/validator-core
+# @candraadidev/validator-core
 
-Decorator-based validation library for Angular Reactive Forms.
-Define validation rules directly inside TypeScript model classes using decorators — similar to DTO validation in NestJS.
-This library allows you to keep validation rules centralized, consistent, reusable, and highly scalable for enterprise applications.
+Security-first validation library for **Angular Reactive Forms**.
 
+This library allows you to:
+- Define validation rules using **decorators** (NestJS-style)
+- Attach validators directly to **Angular FormControls**
+- Perform **form-level (cross-field) validation**
+- Detect, sanitize, and **score malicious user input**
+- Apply **security presets** (`basic`, `strict`, `paranoid`)
+- Use **expert-grade heuristic detection** (XSS, SQLi, Command, Template Injection)
+- Safely handle **Rich Text Editor (HTML) input**
+- Share validation & security concepts with **NestJS backend**
 
-✨ Features
+> ⚠️ Angular protects the DOM, **not your data**.  
+> This library protects the **data before it enters your application state, storage, or sync engine**.
 
+---
 
+## ✨ Why This Library Exists
 
-✔️ Decorator-based validation (@required, @MinLength, @Regex, @custom, ...)
+Angular built-in validators only check **format**, not **intent or security**.
 
-✔️ Centralized rules in model classes (similar to NestJS DTO)
+Example:
+```html
+<input value="<script>alert(1)</script>">
+```
 
-✔️ Works with Angular Reactive Forms
+Angular:
+- ✔ Renders safely
+- ❌ Still stores malicious payload in state / DB
 
-✔️ Custom error message provider (injectable)
+This library:
+- 🚫 Detects attack patterns early
+- 🧹 Sanitizes input automatically
+- 🛡️ Applies defense-in-depth at form level
+- 🧠 Improves DX with decorators
 
-✔️ Minimal, zero dependencies (except reflect-metadata)
+---
 
-✔️ Fully tree-shakeable Angular library
+## 📦 Installation
 
-✔️ Supports dynamic + custom validation logic
-
-
-
-📦 Installation
-
-Install from NPM:
-
-
+```bash
 npm install @candraadidev/validator-core reflect-metadata
+```
 
+Add this **once** in `main.ts` or `polyfills.ts`:
 
-
-Add to main.ts (or polyfills.ts):
+```ts
 import 'reflect-metadata';
+```
 
-import { ValidatorCoreModule } from '@candra-dev/validator-core';
+---
 
-@NgModule({
-  imports: [
-    ValidatorCoreModule.forRoot()
-  ]
-})
-export class AppModule {}
+## 🧩 Core Concepts (IMPORTANT)
 
+This library exposes **two validation layers**:
 
-🧭 Step-by-Step Guide
-⭐ Step 1 — Create a Model Class With Decorators
+| Layer | Builder | Purpose |
+|-----|--------|--------|
+| FormControl | `buildControlValidators()` / `buildSecureControlValidators()` | UI validation & security |
+| FormGroup | `buildValidator()` | Cross-field / business rules |
 
-// src/app/models/login.model.ts
+✔ You can use either one  
+✔ Best practice: **combine both**
 
-import { Required, MinLength } from '@candra-dev/validator-core';
+---
+
+## 🧱 Basic Usage
+
+### Model with Decorators
+
+```ts
+import { Required, MinLength } from '@candraadidev/validator-core';
 
 export class LoginModel {
   @Required()
@@ -62,142 +81,226 @@ export class LoginModel {
   @MinLength(6)
   password!: string;
 }
+```
 
+---
 
-⭐ Step 2 — Build a Reactive Form Using the Model
-// src/app/login/login.component.ts
+## 🧱 FormControl-level Validators (RECOMMENDED)
 
-import { Component } from '@angular/core';
-import { FormBuilder } from '@angular/forms';
-import { buildValidator } from '@candra-dev/validator-core';
-import { LoginModel } from '../models/login.model';
+```ts
+import { buildControlValidators } from '@candraadidev/validator-core';
 
-@Component({
-  selector: 'app-login',
-  templateUrl: './login.component.html'
-})
-export class LoginComponent {
-  form = this.fb.group({
-    username: [''],
-    password: ['']
-  }, {
-    validators: buildValidator(LoginModel)
-  });
+const controls = buildControlValidators(LoginModel);
 
-  constructor(private fb: FormBuilder) {}
+this.form = this.fb.group({
+  username: ['', controls.username],
+  password: ['', controls.password],
+});
+```
 
-  submit() {
-    console.log(this.form.value);
-  }
+Template:
+
+```html
+<div *ngIf="form.get('username')?.errors?.required">
+  Username is required
+</div>
+```
+
+---
+
+## 🧱 FormGroup-level Validator (Backward Compatible)
+
+```ts
+import { buildValidator } from '@candraadidev/validator-core';
+
+this.form = this.fb.group({
+  username: [''],
+  password: ['']
+}, {
+  validators: buildValidator(LoginModel)
+});
+```
+
+⚠️ Errors appear in `form.errors`  
+⚠️ Intended only for **cross-field logic**
+
+---
+
+## ✅ Recommended Pattern
+
+```ts
+const controls = buildControlValidators(LoginModel);
+
+this.form = this.fb.group({
+  username: ['', controls.username],
+  password: ['', controls.password],
+}, {
+  validators: buildValidator(LoginModel)
+});
+```
+
+---
+
+## 🏷️ Available Decorators
+
+### Validation Decorators
+
+| Decorator | Description |
+|---------|-------------|
+| `@Required()` | Field must not be empty |
+| `@MinLength(n)` | Minimum string length |
+| `@MaxLength(n)` | Maximum string length |
+| `@Regex(/pattern/)` | Regex pattern validation |
+| `@Custom(fn)` | Custom validation logic |
+
+Example:
+
+```ts
+@Custom(v => v !== 'admin')
+username!: string;
+```
+
+---
+
+## 🔐 Security Decorators
+
+### `@SecureForm(preset)`
+
+```ts
+import { SecureForm } from '@candraadidev/validator-core/security';
+
+@SecureForm('paranoid')
+export class CommentForm {
+  message!: string;
 }
+```
 
+### Presets
 
-⭐ Step 3 — Display Errors in Template
-<form [formGroup]="form" (ngSubmit)="submit()">
+| Preset | Behavior |
+|------|---------|
+| `basic` | Sanitize input |
+| `strict` | Expert detect + warning |
+| `paranoid` | Expert detect + block |
 
-  <input formControlName="username" placeholder="Username" />
-  <div *ngIf="form.errors?.username?.required">
-    Username is required.
-  </div>
+---
 
-  <input formControlName="password" placeholder="Password" />
-  <div *ngIf="form.errors?.password?.minLength">
-    Password must be at least 6 characters.
-  </div>
+## 🧠 Expert Detection & Threat Scoring (NEW)
 
-  <button type="submit">Login</button>
-</form>
+Validator-core now includes **expert-grade heuristic detection**, inspired by WAF-style engines.
 
-🧠 Built-in Decorators
-| Decorator           | Description             |
-| ------------------- | ----------------------- |
-| `@Required()`       | Cannot be empty         |
-| `@MinLength(n)`     | Minimum length          |
-| `@MaxLength(n)`     | Maximum length          |
-| `@Regex(/pattern/)` | Must match pattern      |
-| `@Custom(fn)`       | Custom validation logic |
+Detected attack classes:
+- XSS (HTML parsing + attribute analysis)
+- SQL Injection (keyword proximity + boolean logic)
+- Command Injection
+- Template Injection
+- Unicode & encoding obfuscation
 
-🔥 Custom Validator Example
-import { Required, Custom } from '@candra-dev/validator-core';
+### Threat Scoring
 
+| Score | Action |
+|------|--------|
+| `< 30` | Allow |
+| `≥ 30` | Warn (`strict`) |
+| `≥ 50` | Block (`paranoid`) |
+
+Example blocked payloads:
+
+| Input | Result |
+|------|--------|
+| `<script>alert(1)</script>` | ❌ XSS |
+| `' OR 1=1 --` | ❌ SQL Injection |
+| `{{7*7}}` | ❌ Template Injection |
+| `; rm -rf /` | ❌ Command Injection |
+
+---
+
+## ✍️ Rich Text Editor Support (NEW)
+
+Rich text editors generate **HTML**, which must be handled differently from plain text.
+
+```ts
+import { SecureForm, RichText } from '@candraadidev/validator-core/security';
+
+@SecureForm('basic')
+export class ArticleForm {
+  @RichText()
+  content!: string;
+}
+```
+
+Behavior:
+- HTML is sanitized using **whitelist rules**
+- Dangerous tags & attributes are removed
+- Content structure is preserved
+
+---
+
+## 🧹 Automatic Sanitization
+
+Sanitization happens **before data enters application state**.
+
+```
+Input:  <img src=x onerror=alert(1)>
+Stored: img src=x
+```
+
+---
+
+## 🔁 Cross-field Validation Example
+
+```ts
+@SecureForm('basic')
 export class RegisterModel {
-  @Required()
   password!: string;
-
-  @Required()
-  @Custom((value, obj) => value === obj.password)
   confirmPassword!: string;
 }
+```
 
+```ts
+buildValidator(RegisterModel)
+// password !== confirmPassword
+```
 
-🎨 Custom Error Messages (Optional)
-You can override all default messages.
-1️⃣ Create your own provider
-// src/app/services/my-error-messages.ts
+---
 
-import { IErrorMessageProvider } from '@candra-dev/validator-core';
+## 🌍 NestJS Backend Integration
 
-export class MyErrorMessages implements IErrorMessageProvider {
-  getMessage(key: string, ctx?: any): string {
-    switch (key) {
-      case 'required':
-        return 'Wajib diisi!';
-      case 'minLength':
-        return `Minimal ${ctx?.min} karakter`;
-      default:
-        return 'Data tidak valid.';
-    }
-  }
+Designed for **defense-in-depth** architectures.
+
+Frontend:
+- Early attack detection
+- UX-friendly validation errors
+- Sanitized payload
+
+Backend (recommended):
+- DTO validation
+- Prepared statements
+- HTML sanitization
+- Logging & correlation
+
+Example:
+
+```ts
+@SecureForm('strict')
+export class CreateUserDto {
+  username: string;
+  password: string;
 }
+```
 
+---
 
-2️⃣ Register it in AppModule
-ValidatorCoreModule.forRoot({
-  useClass: MyErrorMessages
-})
+## ⚠️ Security Disclaimer
 
-Done — now your custom messages apply globally.
+- ❌ Does NOT replace backend validation
+- ❌ Does NOT replace prepared statements
+- ❌ Does NOT replace authentication or authorization
+- ✔ Reduces attack surface early
+- ✔ Improves UX & observability
 
+---
 
-🔧 Full Decorator Example
-export class ProductModel {
-  @Required()
-  name!: string;
+## 📄 License
 
-  @MinLength(3)
-  @MaxLength(50)
-  description!: string;
-
-  @Regex(/^[0-9]+$/)
-  price!: string;
-
-  @Custom((value, all) => value <= all.maxStock)
-  quantity!: number;
-
-  maxStock = 100;
-}
-
-⚙ API Reference
-buildValidator(ModelClass)
-Creates an Angular validator that reads metadata from model decorators.
-form = fb.group({ ... }, { validators: buildValidator(MyModel) });
-
-
-Decorators
-
-    @Required()
-
-    @MinLength(n)
-
-    @MaxLength(n)
-
-    @Regex(/pattern/)
-
-    @Custom(fn)
-
-Injection Token
-
-ERROR_MESSAGE_PROVIDER
-
-📄 License
-MIT License © 2025 Candra
+MIT © Candra Adi Winanto
