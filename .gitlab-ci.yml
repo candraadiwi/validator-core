@@ -12,13 +12,21 @@ publish_npm:
     NPM_ID_TOKEN:
       aud: npm
 
-  variables:
-    NODE_AUTH_TOKEN: $NPM_ID_TOKEN
-    NPM_CONFIG_REGISTRY: https://registry.npmjs.org/
-
   script:
+    - node -v
+    - npm -v
+    - npm i -g npm@11.8.0
+    - npm -v
+
+    # sanity: make sure no token env is set
+    - unset NODE_AUTH_TOKEN
+    - unset NPM_TOKEN
+
     - npm ci
     - npm run build validator-core
     - cd dist/validator-core
+
     - echo "OIDC TOKEN LENGTH=${#NPM_ID_TOKEN}"
-    - npm publish --access public
+
+    # run verbose so registry exchange is visible
+    - npm publish --access public --verbose
