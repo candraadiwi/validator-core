@@ -10,7 +10,7 @@ publish_npm:
 
   id_tokens:
     NPM_ID_TOKEN:
-      aud: npm
+      aud: "npm:registry.npmjs.org"
 
   script:
     - node -v
