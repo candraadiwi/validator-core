@@ -7,6 +7,9 @@ publish_npm:
 
   rules:
     - if: $CI_COMMIT_TAG
+  
+  environment:
+    name: production
 
   id_tokens:
     NPM_ID_TOKEN:
