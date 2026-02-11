@@ -17,7 +17,7 @@ publish_npm:
     - npm -v
     - npm i -g npm@11.8.0
     - npm -v
-
+    - echo "CI_PROJECT_PATH=$CI_PROJECT_PATH"
     # sanity: make sure no token env is set
     - unset NODE_AUTH_TOKEN
     - unset NPM_TOKEN
