@@ -11,6 +11,10 @@ publish_npm:
   environment:
     name: production
 
+  # 🔥 REQUIRED FOR OIDC
+  permissions:
+    id-token: write
+    
   id_tokens:
     NPM_ID_TOKEN:
       aud: "npm:registry.npmjs.org"
