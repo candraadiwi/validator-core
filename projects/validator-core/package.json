@@ -1,5 +1,5 @@
 {
-  "name": "@cawdev93/validator-core",
+  "name": "@candraadiw93/validator-core",
   "version": "0.3.27",
   "peerDependencies": {
     "@angular/common": ">=16.0.0 <21.0.0",
