@@ -8,26 +8,12 @@ publish_npm:
   rules:
     - if: $CI_COMMIT_TAG
 
-  environment:
-    name: production
-    
-  id_tokens:
-    NPM_ID_TOKEN:
-      aud: "npm:registry.npmjs.org"
-
   script:
-    - node -v
-    - npm i -g npm@11.8.0
-    - npm -v
-
+    - npm i -g npm@11
     - npm ci
-    - npm run build validator-core
+    - npx ng build validator-core
     - cd dist/validator-core
 
-    # Debug: check token exists
-    - echo "TOKEN LENGTH=${#NPM_ID_TOKEN}"
-
-    # 🔥 MUST export BEFORE publish
-    - export NODE_AUTH_TOKEN="${NPM_ID_TOKEN}"
+    - echo "//registry.npmjs.org/:_authToken=${NPM_TOKEN}" > ~/.npmrc
 
     - npm publish --access public --provenance
