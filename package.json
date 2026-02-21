@@ -1,5 +1,5 @@
 {
-  "name": "@cawdev93/validator-core",
+  "name": "validator-workspace",
   "version": "0.3.20",
   "scripts": {
     "ng": "ng",
@@ -20,7 +20,7 @@
       }
     ]
   },
-  "private": false,
+  "private": true,
   "dependencies": {
     "@angular/common": "^20.3.0",
     "@angular/compiler": "^20.3.0",
