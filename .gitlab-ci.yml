@@ -10,10 +10,6 @@ publish_npm:
 
   environment:
     name: production
-
-  # 🔥 REQUIRED FOR OIDC
-  permissions:
-    id-token: write
     
   id_tokens:
     NPM_ID_TOKEN:
@@ -28,7 +24,10 @@ publish_npm:
     - npm run build validator-core
     - cd dist/validator-core
 
-    # 🔥 THIS IS REQUIRED
-    - export NODE_AUTH_TOKEN=$NPM_ID_TOKEN
+    # Debug: check token exists
+    - echo "TOKEN LENGTH=${#NPM_ID_TOKEN}"
+
+    # 🔥 MUST export BEFORE publish
+    - export NODE_AUTH_TOKEN="${NPM_ID_TOKEN}"
 
     - npm publish --access public --provenance
