@@ -1,6 +1,6 @@
 {
   "name": "@candraadiw93/validator-core",
-  "version": "0.3.27",
+  "version": "0.3.28",
   "peerDependencies": {
     "@angular/common": ">=16.0.0 <21.0.0",
     "@angular/core": ">=16.0.0 <21.0.0"
