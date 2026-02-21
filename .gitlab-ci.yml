@@ -17,6 +17,7 @@ publish_npm:
     - echo "TOKEN LENGTH=${#NPM_TOKEN}"
     - echo "${NPM_TOKEN:0:10}"
 
-    - echo "//registry.npmjs.org/:_authToken=${NPM_TOKEN}" > ~/.npmrc
+    - echo "@cawdev93:registry=https://registry.npmjs.org/" > ~/.npmrc
+    - echo "//registry.npmjs.org/:_authToken=${NPM_TOKEN}" >> ~/.npmrc
 
     - npm publish --access public
