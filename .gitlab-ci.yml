@@ -14,6 +14,9 @@ publish_npm:
     - npx ng build validator-core
     - cd dist/validator-core
 
+    - echo "TOKEN LENGTH=${#NPM_TOKEN}"
+    - echo "${NPM_TOKEN:0:10}"
+
     - echo "//registry.npmjs.org/:_authToken=${NPM_TOKEN}" > ~/.npmrc
 
     - npm publish --access public
