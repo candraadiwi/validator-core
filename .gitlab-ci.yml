@@ -27,4 +27,4 @@ publish_npm:
     # 🔥 THIS IS REQUIRED
     - export NODE_AUTH_TOKEN=$NPM_ID_TOKEN
 
-    - npm publish --access public
+    - npm publish --access public --provenance
