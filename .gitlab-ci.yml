@@ -16,4 +16,4 @@ publish_npm:
 
     - echo "//registry.npmjs.org/:_authToken=${NPM_TOKEN}" > ~/.npmrc
 
-    - npm publish --access public --provenance
+    - npm publish --access public
