@@ -1,6 +1,6 @@
 {
   "name": "@cawdev93/validator-core",
-  "version": "0.3.18",
+  "version": "0.3.20",
   "scripts": {
     "ng": "ng",
     "start": "ng serve",
