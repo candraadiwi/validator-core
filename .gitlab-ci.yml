@@ -8,16 +8,16 @@ publish_npm:
   rules:
     - if: $CI_COMMIT_TAG
 
+  id_tokens:
+    NPM_ID_TOKEN:
+      aud: "npm:registry.npmjs.org"
+
   script:
     - npm i -g npm@11
     - npm ci
     - npx ng build validator-core
     - cd dist/validator-core
 
-    - echo "TOKEN LENGTH=${#NPM_TOKEN}"
-    - echo "${NPM_TOKEN:0:10}"
+    # Important: no .npmrc auth here
 
-    - echo "@cawdev93:registry=https://registry.npmjs.org/" > ~/.npmrc
-    - echo "//registry.npmjs.org/:_authToken=${NPM_TOKEN}" >> ~/.npmrc
-
-    - npm publish --access public
+    - npm publish --access public --provenance
