@@ -16,7 +16,7 @@ publish_npm:
       aud: "npm:registry.npmjs.org"
 
   script:
-    - npm i -g npm@11
+    - npm i -g npm@latest
     - npm ci
     - npx ng build validator-core
     - cd dist/validator-core
